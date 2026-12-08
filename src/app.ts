@@ -1,4 +1,3 @@
-
 import express from "express";
 import employeeRoutes from "./routes/employee.routes.js";
 import errorHandler from "./middlewares/error-handler.js";
@@ -22,7 +21,7 @@ app.use((req, res, next) => {
     const startTime = Date.now();
 
     const requestLogger = logger.child({
-        requestId: res.locals.requestId
+        requestId: res.locals.requestId,
     });
 
     res.locals.logger = requestLogger;
@@ -30,9 +29,9 @@ app.use((req, res, next) => {
     requestLogger.info(
         {
             method: req.method,
-            url: req.originalUrl
+            url: req.originalUrl,
         },
-        "Incoming request"
+        "Incoming request",
     );
 
     res.on("finish", () => {
@@ -40,10 +39,7 @@ app.use((req, res, next) => {
 
         //Monitoring: Log a warning if the request took longer than 1 second
         if (durationMs > 1000) {
-            requestLogger.warn(
-                { durationMs },
-                "Slow request detected"
-            );
+            requestLogger.warn({ durationMs }, "Slow request detected");
         }
 
         // Monitoring: Log a warning if the response status code indicates an error
@@ -52,9 +48,9 @@ app.use((req, res, next) => {
                 {
                     statusCode: res.statusCode,
                     method: req.method,
-                    url: req.originalUrl
+                    url: req.originalUrl,
                 },
-                "Request completed with an error"
+                "Request completed with an error",
             );
         }
 
@@ -63,9 +59,9 @@ app.use((req, res, next) => {
                 method: req.method,
                 url: req.originalUrl,
                 statusCode: res.statusCode,
-                durationMs
+                durationMs,
             },
-            "Request completed"
+            "Request completed",
         );
     });
 
@@ -82,27 +78,17 @@ app.use("/health", healthRoutes);
 // Basic test endpoint
 app.get("/", (req, res) => {
     res.status(200).json({
-        message: "Employee CRUD API is running!"
+        message: "Employee CRUD API is running!",
     });
 });
 
 // Employee routes
-app.use(
-    "/api/employees",
-    apiKeyAuth,
-    authenticateToken,
-    employeeRoutes
-);
+app.use("/api/employees", apiKeyAuth, authenticateToken, employeeRoutes);
 
 app.use("/api/external", externalApiRoutes);
 app.use("/api/auth", authRoutes);
 
-app.use(
-    "/api/admin/api-clients",
-    authenticateToken,
-    authorizeRoles("ADMIN"),
-    apiClientRoutes
-);
+app.use("/api/admin/api-clients", authenticateToken, authorizeRoles("ADMIN"), apiClientRoutes);
 
 // Centralized error handling middleware
 app.use(errorHandler);

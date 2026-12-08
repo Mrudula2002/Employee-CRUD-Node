@@ -1,10 +1,8 @@
-
 import app from "./app.js";
 import { connectDB, closeDB } from "./config/db.js";
 import logger from "./utils/logger.js";
 
 const PORT = 3000;
-
 
 // Connect to MongoDB before starting Express
 const startServer = async () => {
@@ -12,16 +10,10 @@ const startServer = async () => {
         await connectDB();
 
         app.listen(PORT, () => {
-            logger.info(
-                { port: PORT },
-                "Server started successfully"
-            );
+            logger.info({ port: PORT }, "Server started successfully");
         });
     } catch (error) {
-        logger.fatal(
-            { err: error },
-            "Failed to start application"
-        );
+        logger.fatal({ err: error }, "Failed to start application");
         process.exit(1);
     }
 };
@@ -36,10 +28,7 @@ process.on("SIGINT", async () => {
         await closeDB();
         process.exit(0);
     } catch (error) {
-        logger.error(
-            { err: error },
-            "Error during shutdown"
-        );
+        logger.error({ err: error }, "Error during shutdown");
         process.exit(1);
     }
 });

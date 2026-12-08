@@ -1,4 +1,3 @@
-
 import { MongoClient, Db } from "mongodb";
 import dotenv from "dotenv";
 import logger from "../utils/logger.js";
@@ -9,7 +8,7 @@ const environment = process.env.NODE_ENV || "development";
 
 // Load the matching environment file
 dotenv.config({
-    path: `.env.${environment}`
+    path: `.env.${environment}`,
 });
 
 // Read configuration from environment variables
@@ -33,16 +32,10 @@ export const connectDB = async (): Promise<void> => {
 
         database = client.db(DB_NAME);
 
-        logger.info(
-            { database: DB_NAME },
-            "MongoDB connected successfully"
-        );
-
+        logger.info({ database: DB_NAME }, "MongoDB connected successfully");
     } catch (error) {
-        logger.error(
-            { err: error },
-            "MongoDB connection failed"
-        ); throw error;
+        logger.error({ err: error }, "MongoDB connection failed");
+        throw error;
     }
 };
 
@@ -61,10 +54,7 @@ export const checkDBHealth = async (): Promise<boolean> => {
         await getDB().command({ ping: 1 });
         return true;
     } catch (error) {
-        logger.error(
-            { err: error },
-            "MongoDB health check failed"
-        );
+        logger.error({ err: error }, "MongoDB health check failed");
         return false;
     }
 };

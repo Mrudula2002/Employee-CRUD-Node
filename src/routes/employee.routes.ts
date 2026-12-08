@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 import {
     addEmployee,
@@ -8,7 +7,7 @@ import {
     removeEmployee,
     restoreEmployeeController,
     permanentlyDeleteEmployeeController,
-    queryEmployeesController
+    queryEmployeesController,
 } from "../controllers/employee.controller.js";
 import { validateEmployee } from "../middlewares/validate-employee.js";
 import authorizeRoles from "../middlewares/authorize-roles.js";
@@ -28,25 +27,12 @@ router.get("/:id", fetchEmployeeById);
 router.put("/:id", validateEmployee, editEmployee);
 
 // DELETE employee by ID
-router.delete(
-    "/:id",
-    authorizeRoles("ADMIN"),
-    removeEmployee
-);
+router.delete("/:id", authorizeRoles("ADMIN"), removeEmployee);
 // Restore a soft-deleted employee — ADMIN only
-router.patch(
-    "/:id/restore",
-    authorizeRoles("ADMIN"),
-    restoreEmployeeController
-);
+router.patch("/:id/restore", authorizeRoles("ADMIN"), restoreEmployeeController);
 
 // Permanently delete a soft-deleted employee — ADMIN only
-router.delete(
-    "/:id/permanent",
-    authorizeRoles("ADMIN"),
-    permanentlyDeleteEmployeeController
-);
-
+router.delete("/:id/permanent", authorizeRoles("ADMIN"), permanentlyDeleteEmployeeController);
 
 router.all("/search", queryEmployeesController);
 export default router;

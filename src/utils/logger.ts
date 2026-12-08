@@ -5,13 +5,8 @@ const logger = pino({
 
     // Hide sensitive information from logs
     redact: {
-        paths: [
-            "password",
-            "email",
-            "token",
-            "req.headers.authorization"
-        ],
-        censor: "[REDACTED]"
+        paths: ["password", "email", "token", "req.headers.authorization"],
+        censor: "[REDACTED]",
     },
 
     transport: {
@@ -19,9 +14,9 @@ const logger = pino({
         options: {
             colorize: true,
             translateTime: "SYS:standard",
-            ignore: "pid,hostname"
-        }
-    }
+            ignore: "pid,hostname",
+        },
+    },
 });
 
 export default logger;

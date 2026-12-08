@@ -2,7 +2,6 @@ import bcrypt from "bcrypt";
 import { getDB } from "../config/db.js";
 import type { User } from "../models/user.model.js";
 import jwt from "jsonwebtoken";
-import { ObjectId } from "mongodb";
 
 interface RegisterInput {
     fullName: string;
@@ -15,7 +14,7 @@ export const registerUser = async (input: RegisterInput) => {
 
     // Check whether the email is already registered
     const existingUser = await users.findOne({
-        email: input.email
+        email: input.email,
     });
 
     if (existingUser) {
@@ -30,7 +29,7 @@ export const registerUser = async (input: RegisterInput) => {
         email: input.email,
         passwordHash,
         role: "USER",
-        createdAt: new Date()
+        createdAt: new Date(),
     };
 
     const result = await users.insertOne(newUser);
@@ -39,7 +38,7 @@ export const registerUser = async (input: RegisterInput) => {
         id: result.insertedId.toString(),
         fullName: newUser.fullName,
         email: newUser.email,
-        role: newUser.role
+        role: newUser.role,
     };
 };
 
@@ -54,10 +53,7 @@ export const loginUser = async (email: string, password: string) => {
     }
 
     // 2. Verify password
-    const isPasswordValid = await bcrypt.compare(
-        password,
-        user.passwordHash
-    );
+    const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
 
     if (!isPasswordValid) {
         throw new Error("INVALID_CREDENTIALS");
@@ -73,12 +69,12 @@ export const loginUser = async (email: string, password: string) => {
     const token = jwt.sign(
         {
             sub: user._id!.toString(),
-            role: user.role
+            role: user.role,
         },
         jwtSecret,
         {
-            expiresIn: "15m"
-        }
+            expiresIn: "15m",
+        },
     );
 
     // 4. Return safe user details and token
@@ -90,7 +86,7 @@ export const loginUser = async (email: string, password: string) => {
             id: user._id!.toString(),
             fullName: user.fullName,
             email: user.email,
-            role: user.role
-        }
+            role: user.role,
+        },
     };
 };
