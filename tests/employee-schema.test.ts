@@ -1,4 +1,3 @@
-
 import { describe, it, expect } from "vitest";
 import { employeeSchema } from "../src/validators/employee.validator.js";
 
@@ -6,10 +5,9 @@ const validEmployee = {
     employeeName: "Ravi Kumar",
     email: "ravi@example.com",
     department: "IT",
-    age: 25
+    age: 25,
 };
 describe("employeeSchema", () => {
-
     // Test cases for employeeSchema validation
     // Test case for valid employee data
     it("should accept valid employee data", () => {
@@ -17,7 +15,7 @@ describe("employeeSchema", () => {
             employeeName: "John Smith",
             email: "john@example.com",
             department: "Engineering",
-            age: 25
+            age: 25,
         };
 
         const result = employeeSchema.safeParse(employee);
@@ -30,7 +28,7 @@ describe("employeeSchema", () => {
             employeeName: "John Smith",
             email: "invalid-email",
             department: "Engineering",
-            age: 25
+            age: 25,
         };
 
         const result = employeeSchema.safeParse(employee);
@@ -43,7 +41,7 @@ describe("employeeSchema", () => {
             employeeName: "John Smith",
             email: "john@example.com",
             department: "Engineering",
-            age: 16
+            age: 16,
         };
 
         const result = employeeSchema.safeParse(employee);
@@ -55,7 +53,7 @@ describe("employeeSchema", () => {
         const employee = {
             employeeName: "John Smith",
             email: "john@example.com",
-            department: "Engineering"
+            department: "Engineering",
         };
 
         const result = employeeSchema.safeParse(employee);
@@ -63,30 +61,29 @@ describe("employeeSchema", () => {
     });
 
     it("should reject an employee name with one character", () => {
-    const result = employeeSchema.safeParse({
-        ...validEmployee,
-        employeeName: "R"
+        const result = employeeSchema.safeParse({
+            ...validEmployee,
+            employeeName: "R",
+        });
+
+        expect(result.success).toBe(false);
     });
 
-    expect(result.success).toBe(false);
-});
+    it("should accept age 18", () => {
+        const result = employeeSchema.safeParse({
+            ...validEmployee,
+            age: 18,
+        });
 
-it("should accept age 18", () => {
-    const result = employeeSchema.safeParse({
-        ...validEmployee,
-        age: 18
+        expect(result.success).toBe(true);
     });
 
-    expect(result.success).toBe(true);
-});
+    it("should reject decimal age", () => {
+        const result = employeeSchema.safeParse({
+            ...validEmployee,
+            age: 20.5,
+        });
 
-it("should reject decimal age", () => {
-    const result = employeeSchema.safeParse({
-        ...validEmployee,
-        age: 20.5
+        expect(result.success).toBe(false);
     });
-
-    expect(result.success).toBe(false);
-});
-
 });

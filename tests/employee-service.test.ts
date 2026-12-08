@@ -2,7 +2,7 @@ import { beforeEach, describe, it, expect, vi } from "vitest";
 
 // Mock database connection
 vi.mock("../src/config/db.js", () => ({
-    getDB: vi.fn()
+    getDB: vi.fn(),
 }));
 
 // Mock cache
@@ -10,39 +10,46 @@ vi.mock("../src/utils/cache.js", () => ({
     default: {
         get: vi.fn(),
         set: vi.fn(),
-        del: vi.fn()
-    }
+        del: vi.fn(),
+    },
 }));
 
 // Mock logger
 vi.mock("../src/utils/logger.js", () => ({
     default: {
-        info: vi.fn()
-    }
+        info: vi.fn(),
+    },
 }));
 
-import { getAllEmployees, getEmployeeById, createEmployee, updateEmployee, deleteEmployee, restoreEmployee , permanentlyDeleteEmployee, queryEmployees } from "../src/services/employee.service.js";
+import {
+    getAllEmployees,
+    getEmployeeById,
+    createEmployee,
+    updateEmployee,
+    deleteEmployee,
+    restoreEmployee,
+    permanentlyDeleteEmployee,
+    queryEmployees,
+} from "../src/services/employee.service.js";
 import { getDB } from "../src/config/db.js";
 import cache from "../src/utils/cache.js";
 import type { Employee } from "../src/models/employee.model.js";
 import { ObjectId } from "mongodb";
 
 describe("getAllEmployees", () => {
-
     beforeEach(() => {
         vi.clearAllMocks();
     });
 
     it("should return employees from cache without querying MongoDB", async () => {
-
         const cachedEmployees = [
             {
                 id: "employee123",
                 employeeName: "Ravi Kumar",
                 email: "ravi@example.com",
                 department: "IT",
-                age: 25
-            }
+                age: 25,
+            },
         ] as Employee[];
 
         vi.mocked(cache.get).mockReturnValue(cachedEmployees);
@@ -66,7 +73,7 @@ describe("getAllEmployees", () => {
             email: "ravi@example.com",
             department: "IT",
             age: 25,
-            isDeleted: false
+            isDeleted: false,
         };
 
         // Mock MongoDB's toArray() response
@@ -78,9 +85,7 @@ describe("getAllEmployees", () => {
 
         const fakeDB = { collection };
 
-        vi.mocked(getDB).mockReturnValue(
-            fakeDB as unknown as ReturnType<typeof getDB>
-        );
+        vi.mocked(getDB).mockReturnValue(fakeDB as unknown as ReturnType<typeof getDB>);
 
         // Act: call the service
         const result = await getAllEmployees();
@@ -88,7 +93,7 @@ describe("getAllEmployees", () => {
         // Assert: MongoDB query was used
         expect(collection).toHaveBeenCalledWith("employees");
         expect(find).toHaveBeenCalledWith({
-            isDeleted: { $ne: true }
+            isDeleted: { $ne: true },
         });
 
         // Assert: MongoDB _id was mapped to a string id
@@ -99,17 +104,13 @@ describe("getAllEmployees", () => {
                 email: "ravi@example.com",
                 department: "IT",
                 age: 25,
-                isDeleted: false
-            }
+                isDeleted: false,
+            },
         ]);
 
         // Assert: fetched data was saved in cache
-        expect(cache.set).toHaveBeenCalledWith(
-            "employees:all",
-            result
-        );
+        expect(cache.set).toHaveBeenCalledWith("employees:all", result);
     });
-
 
     it("should return an empty array when MongoDB has no employees", async () => {
         // Arrange: cache is empty
@@ -123,9 +124,7 @@ describe("getAllEmployees", () => {
 
         const fakeDB = { collection };
 
-        vi.mocked(getDB).mockReturnValue(
-            fakeDB as unknown as ReturnType<typeof getDB>
-        );
+        vi.mocked(getDB).mockReturnValue(fakeDB as unknown as ReturnType<typeof getDB>);
 
         // Act
         const result = await getAllEmployees();
@@ -133,10 +132,7 @@ describe("getAllEmployees", () => {
         // Assert
         expect(result).toEqual([]);
         expect(toArray).toHaveBeenCalled();
-        expect(cache.set).toHaveBeenCalledWith(
-            "employees:all",
-            []
-        );
+        expect(cache.set).toHaveBeenCalledWith("employees:all", []);
     });
     it("should throw an error when MongoDB fetch fails", async () => {
         // Arrange: cache is empty
@@ -152,16 +148,11 @@ describe("getAllEmployees", () => {
 
         const fakeDB = { collection };
 
-        vi.mocked(getDB).mockReturnValue(
-            fakeDB as unknown as ReturnType<typeof getDB>
-        );
+        vi.mocked(getDB).mockReturnValue(fakeDB as unknown as ReturnType<typeof getDB>);
 
         // Act + Assert
-        await expect(getAllEmployees()).rejects.toThrow(
-            "Database connection failed"
-        );
+        await expect(getAllEmployees()).rejects.toThrow("Database connection failed");
     });
-
 });
 
 describe("getEmployeeById", () => {
@@ -179,7 +170,7 @@ describe("getEmployeeById", () => {
             email: "ravi@example.com",
             department: "IT",
             age: 25,
-            isDeleted: false
+            isDeleted: false,
         };
 
         const findOne = vi.fn().mockResolvedValue(mongoEmployee);
@@ -187,9 +178,7 @@ describe("getEmployeeById", () => {
 
         const fakeDB = { collection };
 
-        vi.mocked(getDB).mockReturnValue(
-            fakeDB as unknown as ReturnType<typeof getDB>
-        );
+        vi.mocked(getDB).mockReturnValue(fakeDB as unknown as ReturnType<typeof getDB>);
 
         // Act
         const result = await getEmployeeById(employeeId.toString());
@@ -199,7 +188,7 @@ describe("getEmployeeById", () => {
 
         expect(findOne).toHaveBeenCalledWith({
             _id: employeeId,
-            isDeleted: { $ne: true }
+            isDeleted: { $ne: true },
         });
 
         expect(result).toEqual({
@@ -208,7 +197,7 @@ describe("getEmployeeById", () => {
             email: "ravi@example.com",
             department: "IT",
             age: 25,
-            isDeleted: false
+            isDeleted: false,
         });
     });
 
@@ -221,9 +210,7 @@ describe("getEmployeeById", () => {
 
         const fakeDB = { collection };
 
-        vi.mocked(getDB).mockReturnValue(
-            fakeDB as unknown as ReturnType<typeof getDB>
-        );
+        vi.mocked(getDB).mockReturnValue(fakeDB as unknown as ReturnType<typeof getDB>);
 
         // Act
         const result = await getEmployeeById(employeeId.toString());
@@ -246,9 +233,7 @@ describe("getEmployeeById", () => {
         // MongoDB should not be queried
         expect(getDB).not.toHaveBeenCalled();
     });
-
 });
-
 
 describe("createEmployee", () => {
     beforeEach(() => {
@@ -264,24 +249,22 @@ describe("createEmployee", () => {
             email: "ravi@example.com",
             department: "IT",
             age: 25,
-            createdBy
+            createdBy,
         };
 
         const employeeId = new ObjectId();
 
         const insertOne = vi.fn().mockResolvedValue({
-            insertedId: employeeId
+            insertedId: employeeId,
         });
 
         const collection = vi.fn().mockReturnValue({
-            insertOne
+            insertOne,
         });
 
         const fakeDB = { collection };
 
-        vi.mocked(getDB).mockReturnValue(
-            fakeDB as unknown as ReturnType<typeof getDB>
-        );
+        vi.mocked(getDB).mockReturnValue(fakeDB as unknown as ReturnType<typeof getDB>);
 
         // Act
         const result = await createEmployee(employeeData);
@@ -292,15 +275,14 @@ describe("createEmployee", () => {
         // Assert: employee was inserted with isDeleted false
         expect(insertOne).toHaveBeenCalledWith({
             ...employeeData,
-            isDeleted: false
+            isDeleted: false,
         });
 
         // Assert: returned employee contains generated ID
         expect(result).toEqual({
             id: employeeId.toString(),
             ...employeeData,
-            isDeleted: false
-
+            isDeleted: false,
         });
 
         // Assert: employee list cache was invalidated
@@ -323,53 +305,44 @@ describe("updateEmployee", () => {
             employeeName: "Ravi Kumar Updated",
             email: "ravi.updated@example.com",
             department: "Engineering",
-            age: 26
+            age: 26,
         };
 
         const updatedMongoEmployee = {
             _id: employeeId,
             ...employeeData,
             createdBy,
-            isDeleted: false
+            isDeleted: false,
         };
 
         const updateOne = vi.fn().mockResolvedValue({
             matchedCount: 1,
-            modifiedCount: 1
+            modifiedCount: 1,
         });
 
-        const findOne = vi.fn().mockResolvedValue(
-            updatedMongoEmployee
-        );
+        const findOne = vi.fn().mockResolvedValue(updatedMongoEmployee);
 
         const collection = vi.fn().mockReturnValue({
             updateOne,
-            findOne
+            findOne,
         });
 
         const fakeDB = { collection };
 
-        vi.mocked(getDB).mockReturnValue(
-            fakeDB as unknown as ReturnType<typeof getDB>
-        );
+        vi.mocked(getDB).mockReturnValue(fakeDB as unknown as ReturnType<typeof getDB>);
 
         // Act
-        const result = await updateEmployee(
-            employeeId.toString(),
-            employeeData,
-            userId,
-            "ADMIN"
-        );
+        const result = await updateEmployee(employeeId.toString(), employeeData, userId, "ADMIN");
 
         // Assert: update query was performed
         expect(updateOne).toHaveBeenCalledWith(
             {
                 _id: employeeId,
-                isDeleted: { $ne: true }
+                isDeleted: { $ne: true },
             },
             {
-                $set: employeeData
-            }
+                $set: employeeData,
+            },
         );
 
         // Assert: updated employee was fetched
@@ -379,62 +352,58 @@ describe("updateEmployee", () => {
             id: employeeId.toString(),
             ...employeeData,
             createdBy,
-            isDeleted: false
+            isDeleted: false,
         });
 
         // Assert: cache was invalidated
-        expect(cache.del).toHaveBeenCalledWith(
-            "employees:all"
-        );
+        expect(cache.del).toHaveBeenCalledWith("employees:all");
     });
 
     it("should return undefined when no employee matches the update filter", async () => {
-    // Arrange
-    const employeeId = new ObjectId();
-    const userId = new ObjectId();
+        // Arrange
+        const employeeId = new ObjectId();
+        const userId = new ObjectId();
 
-    const employeeData = {
-        employeeName: "Updated Name",
-        email: "updated@example.com",
-        department: "IT",
-        age: 27
-    };
+        const employeeData = {
+            employeeName: "Updated Name",
+            email: "updated@example.com",
+            department: "IT",
+            age: 27,
+        };
 
-    const updateOne = vi.fn().mockResolvedValue({
-        matchedCount: 0,
-        modifiedCount: 0
+        const updateOne = vi.fn().mockResolvedValue({
+            matchedCount: 0,
+            modifiedCount: 0,
+        });
+
+        const findOne = vi.fn();
+
+        const collection = vi.fn().mockReturnValue({
+            updateOne,
+            findOne,
+        });
+
+        const fakeDB = { collection };
+
+        vi.mocked(getDB).mockReturnValue(fakeDB as unknown as ReturnType<typeof getDB>);
+
+        // Act
+        const result = await updateEmployee(
+            employeeId.toString(),
+            employeeData,
+            userId.toString(),
+            "USER",
+        );
+
+        // Assert
+        expect(result).toBeUndefined();
+
+        // No matching employee, so no follow-up fetch
+        expect(findOne).not.toHaveBeenCalled();
+
+        // Cache should remain untouched
+        expect(cache.del).not.toHaveBeenCalled();
     });
-
-    const findOne = vi.fn();
-
-    const collection = vi.fn().mockReturnValue({
-        updateOne,
-        findOne
-    });
-
-    const fakeDB = { collection };
-
-    vi.mocked(getDB).mockReturnValue(
-        fakeDB as unknown as ReturnType<typeof getDB>
-    );
-
-    // Act
-    const result = await updateEmployee(
-        employeeId.toString(),
-        employeeData,
-        userId.toString(),
-        "USER"
-    );
-
-    // Assert
-    expect(result).toBeUndefined();
-
-    // No matching employee, so no follow-up fetch
-    expect(findOne).not.toHaveBeenCalled();
-
-    // Cache should remain untouched
-    expect(cache.del).not.toHaveBeenCalled();
-});
 });
 
 describe("deleteEmployee", () => {
@@ -448,23 +417,19 @@ describe("deleteEmployee", () => {
 
         const updateOne = vi.fn().mockResolvedValue({
             matchedCount: 1,
-            modifiedCount: 1
+            modifiedCount: 1,
         });
 
         const collection = vi.fn().mockReturnValue({
-            updateOne
+            updateOne,
         });
 
         const fakeDB = { collection };
 
-        vi.mocked(getDB).mockReturnValue(
-            fakeDB as unknown as ReturnType<typeof getDB>
-        );
+        vi.mocked(getDB).mockReturnValue(fakeDB as unknown as ReturnType<typeof getDB>);
 
         // Act
-        const result = await deleteEmployee(
-            employeeId.toString()
-        );
+        const result = await deleteEmployee(employeeId.toString());
 
         // Assert: correct collection
         expect(collection).toHaveBeenCalledWith("employees");
@@ -473,67 +438,60 @@ describe("deleteEmployee", () => {
         expect(updateOne).toHaveBeenCalledWith(
             {
                 _id: employeeId,
-                isDeleted: { $ne: true }
+                isDeleted: { $ne: true },
             },
             {
                 $set: {
                     isDeleted: true,
-                    deletedAt: expect.any(Date)
-                }
-            }
+                    deletedAt: expect.any(Date),
+                },
+            },
         );
 
         // Assert: deletion succeeded
         expect(result).toBe(true);
 
         // Assert: cache invalidated
-        expect(cache.del).toHaveBeenCalledWith(
-            "employees:all"
-        );
+        expect(cache.del).toHaveBeenCalledWith("employees:all");
     });
     it("should return false when employee ID is invalid", async () => {
-    // Arrange
-    const invalidId = "invalid-id";
+        // Arrange
+        const invalidId = "invalid-id";
 
-    // Act
-    const result = await deleteEmployee(invalidId);
+        // Act
+        const result = await deleteEmployee(invalidId);
 
-    // Assert
-    expect(result).toBe(false);
-    expect(getDB).not.toHaveBeenCalled();
-    expect(cache.del).not.toHaveBeenCalled();
-});
-
-it("should return false when no employee is modified", async () => {
-    // Arrange
-    const employeeId = new ObjectId();
-
-    const updateOne = vi.fn().mockResolvedValue({
-        matchedCount: 0,
-        modifiedCount: 0
+        // Assert
+        expect(result).toBe(false);
+        expect(getDB).not.toHaveBeenCalled();
+        expect(cache.del).not.toHaveBeenCalled();
     });
 
-    const collection = vi.fn().mockReturnValue({
-        updateOne
+    it("should return false when no employee is modified", async () => {
+        // Arrange
+        const employeeId = new ObjectId();
+
+        const updateOne = vi.fn().mockResolvedValue({
+            matchedCount: 0,
+            modifiedCount: 0,
+        });
+
+        const collection = vi.fn().mockReturnValue({
+            updateOne,
+        });
+
+        const fakeDB = { collection };
+
+        vi.mocked(getDB).mockReturnValue(fakeDB as unknown as ReturnType<typeof getDB>);
+
+        // Act
+        const result = await deleteEmployee(employeeId.toString());
+
+        // Assert
+        expect(result).toBe(false);
+        expect(cache.del).not.toHaveBeenCalled();
     });
-
-    const fakeDB = { collection };
-
-    vi.mocked(getDB).mockReturnValue(
-        fakeDB as unknown as ReturnType<typeof getDB>
-    );
-
-    // Act
-    const result = await deleteEmployee(
-        employeeId.toString()
-    );
-
-    // Assert
-    expect(result).toBe(false);
-    expect(cache.del).not.toHaveBeenCalled();
 });
-});
-
 
 describe("restoreEmployee", () => {
     beforeEach(() => {
@@ -546,272 +504,242 @@ describe("restoreEmployee", () => {
 
         const updateOne = vi.fn().mockResolvedValue({
             matchedCount: 1,
-            modifiedCount: 1
+            modifiedCount: 1,
         });
 
         const collection = vi.fn().mockReturnValue({
-            updateOne
+            updateOne,
         });
 
         const fakeDB = { collection };
 
-        vi.mocked(getDB).mockReturnValue(
-            fakeDB as unknown as ReturnType<typeof getDB>
-        );
+        vi.mocked(getDB).mockReturnValue(fakeDB as unknown as ReturnType<typeof getDB>);
 
         // Act
-        const result = await restoreEmployee(
-            employeeId.toString()
-        );
+        const result = await restoreEmployee(employeeId.toString());
 
         // Assert: only a soft-deleted employee can be restored
         expect(updateOne).toHaveBeenCalledWith(
             {
                 _id: employeeId,
-                isDeleted: true
+                isDeleted: true,
             },
             {
                 $set: {
-                    isDeleted: false
+                    isDeleted: false,
                 },
                 $unset: {
-                    deletedAt: ""
-                }
-            }
+                    deletedAt: "",
+                },
+            },
         );
 
         expect(result).toBe(true);
 
         // Assert: cache was invalidated
-        expect(cache.del).toHaveBeenCalledWith(
-            "employees:all"
-        );
+        expect(cache.del).toHaveBeenCalledWith("employees:all");
     });
     it("should return false when employee ID is invalid", async () => {
-    const result = await restoreEmployee("invalid-id");
+        const result = await restoreEmployee("invalid-id");
 
-    expect(result).toBe(false);
-    expect(getDB).not.toHaveBeenCalled();
-    expect(cache.del).not.toHaveBeenCalled();
+        expect(result).toBe(false);
+        expect(getDB).not.toHaveBeenCalled();
+        expect(cache.del).not.toHaveBeenCalled();
     });
     it("should return false when no employee is restored", async () => {
-    // Arrange
-    const employeeId = new ObjectId();
+        // Arrange
+        const employeeId = new ObjectId();
 
-    const updateOne = vi.fn().mockResolvedValue({
-        matchedCount: 0,
-        modifiedCount: 0
+        const updateOne = vi.fn().mockResolvedValue({
+            matchedCount: 0,
+            modifiedCount: 0,
+        });
+
+        const collection = vi.fn().mockReturnValue({
+            updateOne,
+        });
+
+        const fakeDB = { collection };
+
+        vi.mocked(getDB).mockReturnValue(fakeDB as unknown as ReturnType<typeof getDB>);
+
+        // Act
+        const result = await restoreEmployee(employeeId.toString());
+
+        // Assert
+        expect(result).toBe(false);
+        expect(cache.del).not.toHaveBeenCalled();
     });
-
-    const collection = vi.fn().mockReturnValue({
-        updateOne
-    });
-
-    const fakeDB = { collection };
-
-    vi.mocked(getDB).mockReturnValue(
-        fakeDB as unknown as ReturnType<typeof getDB>
-    );
-
-    // Act
-    const result = await restoreEmployee(
-        employeeId.toString()
-    );
-
-    // Assert
-    expect(result).toBe(false);
-    expect(cache.del).not.toHaveBeenCalled();
-});
-
 });
 describe("permanentlyDeleteEmployee", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
+    beforeEach(() => {
+        vi.clearAllMocks();
+    });
 
-it("should permanently delete a soft-deleted employee", async () => {
-  const employeeId = new ObjectId();
+    it("should permanently delete a soft-deleted employee", async () => {
+        const employeeId = new ObjectId();
 
-  const deleteOne = vi.fn().mockResolvedValue({
-    deletedCount: 1
-  });
+        const deleteOne = vi.fn().mockResolvedValue({
+            deletedCount: 1,
+        });
 
-  const collection = vi.fn().mockReturnValue({
-    deleteOne
-  });
+        const collection = vi.fn().mockReturnValue({
+            deleteOne,
+        });
 
-  const fakeDB = { collection };
+        const fakeDB = { collection };
 
-  vi.mocked(getDB).mockReturnValue(
-    fakeDB as unknown as ReturnType<typeof getDB>
-  );
+        vi.mocked(getDB).mockReturnValue(fakeDB as unknown as ReturnType<typeof getDB>);
 
-  const result = await permanentlyDeleteEmployee(
-    employeeId.toString()
-  );
+        const result = await permanentlyDeleteEmployee(employeeId.toString());
 
-  expect(result).toBe(true);
+        expect(result).toBe(true);
 
-  expect(deleteOne).toHaveBeenCalledWith({
-    _id: employeeId,
-    isDeleted: true
-  });
+        expect(deleteOne).toHaveBeenCalledWith({
+            _id: employeeId,
+            isDeleted: true,
+        });
 
-  expect(cache.del).toHaveBeenCalledWith("employees:all");
-});
-it("should return false when employee ID is invalid", async () => {
-  const result = await permanentlyDeleteEmployee("invalid-id");
+        expect(cache.del).toHaveBeenCalledWith("employees:all");
+    });
+    it("should return false when employee ID is invalid", async () => {
+        const result = await permanentlyDeleteEmployee("invalid-id");
 
-  expect(result).toBe(false);
+        expect(result).toBe(false);
 
-  expect(getDB).not.toHaveBeenCalled();
+        expect(getDB).not.toHaveBeenCalled();
 
-  expect(cache.del).not.toHaveBeenCalled();
-});
-it("should return false when no employee is deleted", async () => {
-  const employeeId = new ObjectId();
+        expect(cache.del).not.toHaveBeenCalled();
+    });
+    it("should return false when no employee is deleted", async () => {
+        const employeeId = new ObjectId();
 
-  const deleteOne = vi.fn().mockResolvedValue({
-    deletedCount: 0
-  });
+        const deleteOne = vi.fn().mockResolvedValue({
+            deletedCount: 0,
+        });
 
-  const collection = vi.fn().mockReturnValue({
-    deleteOne
-  });
+        const collection = vi.fn().mockReturnValue({
+            deleteOne,
+        });
 
-  const fakeDB = { collection };
+        const fakeDB = { collection };
 
-  vi.mocked(getDB).mockReturnValue(
-    fakeDB as unknown as ReturnType<typeof getDB>
-  );
+        vi.mocked(getDB).mockReturnValue(fakeDB as unknown as ReturnType<typeof getDB>);
 
-  const result = await permanentlyDeleteEmployee(
-    employeeId.toString()
-  );
+        const result = await permanentlyDeleteEmployee(employeeId.toString());
 
-  expect(result).toBe(false);
+        expect(result).toBe(false);
 
-  expect(deleteOne).toHaveBeenCalledWith({
-    _id: employeeId,
-    isDeleted: true
-  });
+        expect(deleteOne).toHaveBeenCalledWith({
+            _id: employeeId,
+            isDeleted: true,
+        });
 
-  expect(cache.del).not.toHaveBeenCalled();
-});
-
+        expect(cache.del).not.toHaveBeenCalled();
+    });
 });
 
 describe("queryEmployees", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-it("should return employees matching the search criteria", async () => {
-  const employeeId = new ObjectId();
+    beforeEach(() => {
+        vi.clearAllMocks();
+    });
+    it("should return employees matching the search criteria", async () => {
+        const employeeId = new ObjectId();
 
-  const employeeDocument = {
-    _id: employeeId,
-    employeeName: "John Smith",
-    email: "john@example.com",
-    department: "IT",
-    age: 25,
-    createdBy: new ObjectId()
-  };
+        const employeeDocument = {
+            _id: employeeId,
+            employeeName: "John Smith",
+            email: "john@example.com",
+            department: "IT",
+            age: 25,
+            createdBy: new ObjectId(),
+        };
 
-  const toArray = vi.fn().mockResolvedValue([
-    employeeDocument
-  ]);
+        const toArray = vi.fn().mockResolvedValue([employeeDocument]);
 
-  const find = vi.fn().mockReturnValue({
-    toArray
-  });
+        const find = vi.fn().mockReturnValue({
+            toArray,
+        });
 
-  const collection = vi.fn().mockReturnValue({
-    find
-  });
+        const collection = vi.fn().mockReturnValue({
+            find,
+        });
 
-  const fakeDB = { collection };
+        const fakeDB = { collection };
 
-  vi.mocked(getDB).mockReturnValue(
-    fakeDB as unknown as ReturnType<typeof getDB>
-  );
+        vi.mocked(getDB).mockReturnValue(fakeDB as unknown as ReturnType<typeof getDB>);
 
-  const result = await queryEmployees({
-    department: "IT",
-    employeeName: "john"
-  });
+        const result = await queryEmployees({
+            department: "IT",
+            employeeName: "john",
+        });
 
-  expect(find).toHaveBeenCalledWith({
-    isDeleted: { $ne: true },
-    department: "IT",
-    employeeName: {
-      $regex: "john",
-      $options: "i"
-    }
-  });
+        expect(find).toHaveBeenCalledWith({
+            isDeleted: { $ne: true },
+            department: "IT",
+            employeeName: {
+                $regex: "john",
+                $options: "i",
+            },
+        });
 
-  expect(result).toHaveLength(1);
-  expect(result[0].id).toBe(employeeId.toString());
-  expect(result[0].employeeName).toBe("John Smith");
+        expect(result).toHaveLength(1);
+        expect(result[0].id).toBe(employeeId.toString());
+        expect(result[0].employeeName).toBe("John Smith");
+    });
+
+    it("should return an empty array when no employees match", async () => {
+        const toArray = vi.fn().mockResolvedValue([]);
+
+        const find = vi.fn().mockReturnValue({
+            toArray,
+        });
+
+        const collection = vi.fn().mockReturnValue({
+            find,
+        });
+
+        const fakeDB = { collection };
+
+        vi.mocked(getDB).mockReturnValue(fakeDB as unknown as ReturnType<typeof getDB>);
+
+        const result = await queryEmployees({
+            department: "Finance",
+        });
+
+        expect(find).toHaveBeenCalledWith({
+            isDeleted: { $ne: true },
+            department: "Finance",
+        });
+
+        expect(result).toEqual([]);
+    });
+
+    it("should escape special characters in employee name", async () => {
+        const toArray = vi.fn().mockResolvedValue([]);
+
+        const find = vi.fn().mockReturnValue({
+            toArray,
+        });
+
+        const collection = vi.fn().mockReturnValue({
+            find,
+        });
+
+        const fakeDB = { collection };
+
+        vi.mocked(getDB).mockReturnValue(fakeDB as unknown as ReturnType<typeof getDB>);
+
+        await queryEmployees({
+            employeeName: "John.",
+        });
+
+        expect(find).toHaveBeenCalledWith({
+            isDeleted: { $ne: true },
+            employeeName: {
+                $regex: "John\\.",
+                $options: "i",
+            },
+        });
+    });
 });
-
-it("should return an empty array when no employees match", async () => {
-  const toArray = vi.fn().mockResolvedValue([]);
-
-  const find = vi.fn().mockReturnValue({
-    toArray
-  });
-
-  const collection = vi.fn().mockReturnValue({
-    find
-  });
-
-  const fakeDB = { collection };
-
-  vi.mocked(getDB).mockReturnValue(
-    fakeDB as unknown as ReturnType<typeof getDB>
-  );
-
-  const result = await queryEmployees({
-    department: "Finance"
-  });
-
-  expect(find).toHaveBeenCalledWith({
-    isDeleted: { $ne: true },
-    department: "Finance"
-  });
-
-  expect(result).toEqual([]);
-});
-
-it("should escape special characters in employee name", async () => {
-  const toArray = vi.fn().mockResolvedValue([]);
-
-  const find = vi.fn().mockReturnValue({
-    toArray
-  });
-
-  const collection = vi.fn().mockReturnValue({
-    find
-  });
-
-  const fakeDB = { collection };
-
-  vi.mocked(getDB).mockReturnValue(
-    fakeDB as unknown as ReturnType<typeof getDB>
-  );
-
-  await queryEmployees({
-    employeeName: "John."
-  });
-
-  expect(find).toHaveBeenCalledWith({
-    isDeleted: { $ne: true },
-    employeeName: {
-      $regex: "John\\.",
-      $options: "i"
-    }
-  });
-});
-
-});
-

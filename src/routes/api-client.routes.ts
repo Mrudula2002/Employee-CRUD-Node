@@ -7,5 +7,4 @@ router.post("/", registerApiClient);
 
 router.delete("/:id", revokeApiClientAccess);
 
-
 export default router;

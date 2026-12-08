@@ -1,21 +1,19 @@
-
 import type { Db } from "mongodb";
 
 export const up = async (db: Db): Promise<void> => {
-
     // Access employees collection
     const employeesCollection = db.collection("employees");
 
     // Add workLocation only if it doesn't already exist
     const result = await employeesCollection.updateMany(
         {
-            workLocation: { $exists: false }
+            workLocation: { $exists: false },
         },
         {
             $set: {
-                workLocation: "OFFICE"
-            }
-        }
+                workLocation: "OFFICE",
+            },
+        },
     );
 
     console.log("Work location migration completed!");
@@ -23,16 +21,15 @@ export const up = async (db: Db): Promise<void> => {
     console.log("Modified documents:", result.modifiedCount);
 };
 export const down = async (db: Db): Promise<void> => {
-
     const employeesCollection = db.collection("employees");
 
     const result = await employeesCollection.updateMany(
         {},
         {
             $unset: {
-                workLocation: ""
-            }
-        }
+                workLocation: "",
+            },
+        },
     );
 
     console.log("Work location rollback completed!");

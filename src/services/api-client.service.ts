@@ -9,20 +9,17 @@ const getApiClientCollection = () => {
 
 // Generate and register a new API client
 export const createApiClient = async (name: string) => {
-
     // Generate a unique secret API key
     const apiKey = randomBytes(32).toString("hex");
 
     // Hash the API key before storing it
-    const keyHash = createHash("sha256")
-        .update(apiKey)
-        .digest("hex");
+    const keyHash = createHash("sha256").update(apiKey).digest("hex");
 
     const apiClient: ApiClient = {
         name,
         keyHash,
         isActive: true,
-        createdAt: new Date()
+        createdAt: new Date(),
     };
 
     await getApiClientCollection().insertOne(apiClient);
@@ -30,13 +27,12 @@ export const createApiClient = async (name: string) => {
     // Return the original key only once
     return {
         name,
-        apiKey
+        apiKey,
     };
 };
 
 // Revoke an existing API client by its ID
 export const revokeApiClient = async (id: string): Promise<boolean> => {
-
     if (!ObjectId.isValid(id)) {
         return false;
     }
@@ -44,14 +40,14 @@ export const revokeApiClient = async (id: string): Promise<boolean> => {
     const result = await getApiClientCollection().updateOne(
         {
             _id: new ObjectId(id),
-            isActive: true
+            isActive: true,
         },
         {
             $set: {
                 isActive: false,
-                revokedAt: new Date()
-            }
-        }
+                revokedAt: new Date(),
+            },
+        },
     );
 
     return result.modifiedCount === 1;

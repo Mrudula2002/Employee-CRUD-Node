@@ -1,27 +1,14 @@
-
-import {
-    beforeAll,
-    afterAll,
-    describe,
-    it,
-    expect
-} from "vitest";
+import { beforeAll, afterAll, describe, it, expect } from "vitest";
 import request from "supertest";
 import { createHash } from "crypto";
 import jwt from "jsonwebtoken";
 import { ObjectId } from "mongodb";
 
 import app from "../../src/app.js";
-import {
-    connectDB,
-    closeDB,
-    getDB
-} from "../../src/config/db.js";
+import { connectDB, closeDB, getDB } from "../../src/config/db.js";
 
 const testApiKey = "integration-test-api-key";
-const testApiKeyHash = createHash("sha256")
-    .update(testApiKey)
-    .digest("hex");
+const testApiKeyHash = createHash("sha256").update(testApiKey).digest("hex");
 
 const testUserId = new ObjectId().toString();
 
@@ -37,37 +24,27 @@ describe("Employee creation integration test", () => {
             throw new Error("JWT_SECRET is missing");
         }
 
-        accessToken = jwt.sign(
-            { role: "ADMIN" },
-            jwtSecret,
-            {
-                subject: testUserId,
-                expiresIn: "5m"
-            }
-        );
+        accessToken = jwt.sign({ role: "ADMIN" }, jwtSecret, {
+            subject: testUserId,
+            expiresIn: "5m",
+        });
 
-        await getDB()
-            .collection("api_clients")
-            .insertOne({
-                name: "Integration Test Client",
-                keyHash: testApiKeyHash,
-                isActive: true,
-                createdAt: new Date()
-            });
+        await getDB().collection("api_clients").insertOne({
+            name: "Integration Test Client",
+            keyHash: testApiKeyHash,
+            isActive: true,
+            createdAt: new Date(),
+        });
     });
 
     afterAll(async () => {
-        await getDB()
-            .collection("employees")
-            .deleteMany({
-                email: "integration.employee@example.com"
-            });
+        await getDB().collection("employees").deleteMany({
+            email: "integration.employee@example.com",
+        });
 
-        await getDB()
-            .collection("api_clients")
-            .deleteMany({
-                keyHash: testApiKeyHash
-            });
+        await getDB().collection("api_clients").deleteMany({
+            keyHash: testApiKeyHash,
+        });
 
         await closeDB();
     });
@@ -81,28 +58,20 @@ describe("Employee creation integration test", () => {
                 employeeName: "Integration Employee",
                 email: "integration.employee@example.com",
                 department: "Engineering",
-                age: 25
+                age: 25,
             });
 
         expect(response.status).toBe(201);
 
-        expect(response.body.message).toBe(
-            "Employee created successfully"
-        );
+        expect(response.body.message).toBe("Employee created successfully");
 
-        expect(response.body.data.employeeName).toBe(
-            "Integration Employee"
-        );
+        expect(response.body.data.employeeName).toBe("Integration Employee");
 
-        const savedEmployee = await getDB()
-            .collection("employees")
-            .findOne({
-                email: "integration.employee@example.com"
-            });
+        const savedEmployee = await getDB().collection("employees").findOne({
+            email: "integration.employee@example.com",
+        });
 
         expect(savedEmployee).not.toBeNull();
-        expect(savedEmployee?.createdBy.toString()).toBe(
-            testUserId
-        );
+        expect(savedEmployee?.createdBy.toString()).toBe(testUserId);
     });
 });

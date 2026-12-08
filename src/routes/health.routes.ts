@@ -9,7 +9,7 @@ router.get("/", async (_req, res) => {
     if (!databaseHealthy) {
         res.status(503).json({
             status: "DOWN",
-            database: "DOWN"
+            database: "DOWN",
         });
         return;
     }
@@ -17,7 +17,7 @@ router.get("/", async (_req, res) => {
     res.status(200).json({
         status: "UP",
         database: "UP",
-        message: "Employee CRUD API is healthy"
+        message: "Employee CRUD API is healthy",
     });
 });
 export default router;
