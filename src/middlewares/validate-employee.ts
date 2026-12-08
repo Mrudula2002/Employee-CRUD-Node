@@ -2,6 +2,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { employeeSchema } from "../validators/employee.validator.js";
 
+// Middleware to validate employee data using Zod schema
 export const validateEmployee = (
     req: Request,
     res: Response,

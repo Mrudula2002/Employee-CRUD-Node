@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+// Zod schema for validating employee data
 export const employeeSchema = z.object({
 
     employeeName: z.string()
