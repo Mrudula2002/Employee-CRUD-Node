@@ -2,14 +2,14 @@ import app from "./app.js";
 import { connectDB, closeDB } from "./config/db.js";
 import logger from "./utils/logger.js";
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 
 // Connect to MongoDB before starting Express
 const startServer = async () => {
     try {
         await connectDB();
 
-        app.listen(PORT, () => {
+        app.listen(PORT, "0.0.0.0", () => {
             logger.info({ port: PORT }, "Server started successfully");
         });
     } catch (error) {
