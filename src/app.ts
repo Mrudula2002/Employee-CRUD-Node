@@ -71,10 +71,11 @@ app.use((req, res, next) => {
 app.use(helmet());
 app.use(express.json());
 
+// Health endpoint - accessible to Render health checks
+app.use("/health", healthRoutes);
+
 // IP Whitelist Middleware
 app.use(ipWhitelist);
-
-app.use("/health", healthRoutes);
 // Basic test endpoint
 app.get("/", (req, res) => {
     res.status(200).json({
